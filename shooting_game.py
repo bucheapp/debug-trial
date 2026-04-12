@@ -17,20 +17,20 @@ class Ballet(list):
         self.isActive = False
         self.width = 3
         self.height = 6
-    def ShutPlayer(self, chara_x, chara_y):
+    def ShutPlayer(self, chara_x, chara_y, power):
         self.active = True
         self.team = 0
         self.x = chara_x
         self.y = chara_y - 1
         self.speed = -5
-        self.damage = 10
-    def ShutEnemy(self, chara_x, chara_y):
+        self.damage = power
+    def ShutEnemy(self, chara_x, chara_y, power):
         self.active = True
         self.team = 1
         self.x = chara_x
-        self.x = chara_y + 1
+        self.y = chara_y + 1
         self.speed = 5
-        self.damage = 10
+        self.damage = power
     def Hit(self):
         self.isActive = False
         self.speed = 0
@@ -38,25 +38,27 @@ class Ballet(list):
 
 class Player:
     def __init__(self):
-        self.shutInterval = 10
+        self.shutInterval = 5
         self.hp = 100
+        self.power = 10
+        self.speed = 4
         self.team = 0
         self.x = 300
         self.y = 220
-        self.width = 5
-        self.height  = 5
+        self.width = 10
+        self.height  = 10
     def RecieveDamage(self, damage: int):
         self.hp -= damage
-        if self.hp <= 0:
-            end = True
-            endText = "GameOver..."
 
 class Enemy(list):
     def __init__(self):
         id = -1
         self.isActive = True
-        self.shutInterval = 10
+        self.shutInterval = 100
         self.hp = 100
+        self.power = 100
+        self.speed = 1
+        self.dir = 1
         self.team = 1
         self.width = 20
         self.height  = 20
@@ -91,12 +93,16 @@ font1 = pygame.font.Font(None, 35)#point
 font2 = pygame.font.Font(None, 100)#end
 
 clock = pygame.time.Clock()
-for i in range(3):
+
+#敵の配置
+for i in range(2):
     enemy = Enemy()
     enemy.id = i
-    enemy.x = i * 50
+    enemy.x = (i+3) * 60
     enemy.y = 50
     enemies.append(enemy)
+
+#開始
 running = True
 while running:
     for event in pygame.event.get():
@@ -105,37 +111,54 @@ while running:
     if end == False:
         keys = pygame.key.get_pressed()  # キー入力を取得
         if keys[pygame.K_LEFT]:
-            player.x -= 4
+            player.x -= player.speed
         if keys[pygame.K_RIGHT]:
-            player.x += 4
+            player.x += player.speed
         if keys[pygame.K_UP]:
-            player.y -= 4
+            player.y -= player.speed
         if keys[pygame.K_DOWN]:
-            player.y += 4
+            player.y += player.speed
         if keys[pygame.K_SPACE]:
             if player.shutInterval <= 0:
                 ballet = Ballet()
-                ballet.ShutPlayer(player.x, player.y)
+                ballet.ShutPlayer(player.x, player.y, player.power)
                 ballets.append(ballet)
                 player.shutInterval = 10
+
+    #敵の攻撃
+    if end == False:
+        for enemy in enemies:
+            if enemy.shutInterval <= 0:
+                ballet = Ballet()
+                ballet.team = enemy.team
+                ballet.ShutEnemy(enemy.x, enemy.y, enemy.power)
+                ballets.append(ballet)
+                enemy.shutInterval = 100
 
     #移動
     if end == False:
         for ballet in ballets:
             ballet.y += ballet.speed
+        for enemy in enemies:
+            if enemy.x > 600:
+                enemy.dir = -1
+            if enemy.x < 10:
+                enemy.dir = 1
+            enemy.x += enemy.dir * enemy.speed
+
     #描画
     screen.fill((0, 0, 0))  # 背景を黒で塗りつぶし
 
     pointText = font1.render(f"point:{Counter.point}", True, pygame.Color("RED"))
     screen.blit(pointText, (0, 0))
+    #ゲーム終了時
     if end:
         endText = font1.render(endText, True, pygame.Color("RED"))
-        screen.blit(endText, (100, 100))
-
+        screen.blit(endText, (220, 200))
+    #オブジェクト
     pygame.draw.rect(screen, (255, 255, 255), (player.x, player.y, player.width, player.height))  # プレイヤー
     for enemy in enemies:
-        if enemy.isActive == True:
-            pygame.draw.rect(screen, (255, 255, 255), (enemy.x, enemy.y, enemy.width, enemy.height))  # 敵
+        pygame.draw.rect(screen, (255, 255, 255), (enemy.x, enemy.y, enemy.width, enemy.height))  # 敵
     for ballet in ballets:
         pygame.draw.rect(screen, (255, 0, 0), (ballet.x, ballet.y, ballet.width, ballet.height))  # 弾
 
@@ -144,31 +167,34 @@ while running:
         isHit = False
         if player.team != ballet.team and JudgeCollision(player, ballet):
             player.RecieveDamage(ballet.damage)
-            print(f"objTeam{player.team} balletTeam{ballet.team}")
             isHit = True
-        for j, enemy in enumerate(enemies):
-            if enemy.team != ballet.team and JudgeCollision(enemy, ballet) and enemy.isActive == True:
-                print(f"objTeam{enemy.team} balletTeam{ballet.team}")
+        for enemy in enemies:
+            if enemy.team != ballet.team and JudgeCollision(enemy, ballet):
                 enemy.RecieveDamage(ballet.damage)
                 isHit = True
                 Counter.point+=5
-
-                #死亡判定
-                if enemy.hp <= 0:
-                    enemies.pop(j)
-                    Counter.point += enemy.havePoint
         if isHit:
             ballet.Hit()
             ballets.pop(i)
 
-    #勝利判定
+    #敵の死亡判定
+    for i, enemy in enumerate(enemies):
+        if enemy.hp <= 0:
+            enemies.pop(i)
+            Counter.point += enemy.havePoint
+
+    #終了判定
     if len(enemies) == 0:
         end = True
         endText = "You are WIN!!!"
-            
+    if player.hp <= 0:
+        end = True
+        endText = "Game Over..."
 
 
     player.shutInterval-=1
+    for enemy in enemies:
+        enemy.shutInterval-=1
 
     
     pygame.display.flip()  # 画面更新
