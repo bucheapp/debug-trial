@@ -36,6 +36,23 @@ block_count = blocks_width * blocks_height
 block_width = screen_width / len(block_matrix[0])
 block_height = 30
 
+previous_paddle_width = paddle_width
+effect = False
+cnt = 0
+def timer():
+    global previous_paddle_width
+    global paddle_width
+    global effect
+    global cnt
+
+    if(cnt > 5000):
+        paddle_width = previous_paddle_width
+        effect = False
+        cnt = 0
+
+    if(effect):
+        cnt += 1
+
 def drawBlocks(screen):
     for i in range(0,len(block_matrix)):
         for j in range(0,len(block_matrix[0])):
@@ -69,8 +86,8 @@ def moveBall():
         ball_x += ball_vx / 100
         ball_y += ball_vy / 100
 
-    if(ball_x <= 0):
-        ball_x = 0
+    if(ball_x - ball_size <= 0):
+        ball_x = ball_size
         ball_vx = -ball_vx
 
     if(ball_x >= screen_width - ball_size):
@@ -139,6 +156,7 @@ def checkGameClear(screen):
 
 def main():
     global paddle_width
+    global effect
     pygame.init()
     screen = pygame.display.set_mode((800, 600))
     
@@ -146,7 +164,6 @@ def main():
         screen.fill((255,255,255))
 
         drawBlocks(screen)
-        ## ステップ7はここに書きましょう ##
         drawPaddle(screen)
         checkPaddleCollision()
         checkBlockCollision()
@@ -155,6 +172,7 @@ def main():
         viewText(screen);
         checkGameOver(screen)
         checkGameClear(screen)
+        timer()
 
         pygame.display.update()
 

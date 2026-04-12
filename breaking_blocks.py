@@ -13,7 +13,7 @@ ball_x = (screen_width / 2) - ball_size
 ball_y = (screen_height / 2) - ball_size
 
 ## ボールの速度を調整する ##
-ball_speed = 10
+ball_speed = 15
 ball_vx = ball_speed
 ball_vy = -ball_speed
 
@@ -37,6 +37,23 @@ block_matrix = [[0 for _ in range(blocks_width)] for _ in range(blocks_height)]
 block_count = blocks_width * blocks_height
 block_width = screen_width / len(block_matrix[0])
 block_height = 30
+
+previous_paddle_width = paddle_width
+effect = False
+cnt = 0
+def timer():
+    global previous_paddle_width
+    global paddle_width
+    global effect
+    global cnt
+
+    if(cnt > 5000):
+        paddle_width = previous_paddle_width
+        effect = False
+        cnt = 0
+
+    if(effect):
+        cnt += 1
 
 def drawBlocks(screen):
     for i in range(0,len(block_matrix)):
@@ -71,8 +88,8 @@ def moveBall():
         ball_x += ball_vx / 100
         ball_y += ball_vy / 100
 
-    if(ball_x <= 0):
-        ball_x = 0
+    if(ball_x - ball_size <= 0):
+        ball_x = ball_size
         ball_vx = -ball_vx
 
     if(ball_x >= screen_width - ball_size):
@@ -166,6 +183,7 @@ def checkGameClear(screen):
 
 def main():
     global paddle_width
+    global effect
     pygame.init()
     screen = pygame.display.set_mode((800, 600))
     
@@ -179,6 +197,7 @@ def main():
         paddle_new_width = item.checkItemsCollision(screen_height,paddle_x,paddle_y,paddle_width,paddle_height)
         if(paddle_new_width > 0):
             paddle_width = paddle_new_width
+            effect = True
         
         drawPaddle(screen)
         checkPaddleCollision()
@@ -188,6 +207,7 @@ def main():
         viewText(screen);
         checkGameOver(screen)
         checkGameClear(screen)
+        timer()
 
         pygame.display.update()
 
