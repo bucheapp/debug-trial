@@ -16,7 +16,7 @@ class Item:
 class PaddleShrinkItem(Item):
 	def draw(self,pygame,screen):
 		pygame.draw.rect(screen, (0, 0, 255), (self.x, self.y, self.width, self.height))
-		self.y += 0.2
+		self.y += 1
 	def apply_effect(self, paddle_width):
 		if(breaking_blocks.previous_paddle_width == paddle_width):
 			paddle_width *= 0.5
@@ -25,7 +25,7 @@ class PaddleShrinkItem(Item):
 class PaddleExpandItem(Item):
 	def draw(self,pygame,screen):
 		pygame.draw.rect(screen, (0, 255, 0), (self.x, self.y, self.width, self.height))
-		self.y += 0.2
+		self.y += 1
 	def apply_effect(self, paddle_width):
 		if(breaking_blocks.previous_paddle_width == paddle_width):
 			paddle_width *= 1.5

@@ -19,6 +19,7 @@ ball_vy = -ball_speed
 # ゲームの設定の調節
 level = 1
 score = 0
+## ライフの初期設定 ##
 life = 0
 stop = False
 
@@ -45,7 +46,7 @@ def timer():
     global effect
     global cnt
 
-    if(cnt > 5000):
+    if(cnt > 1000):
         paddle_width = previous_paddle_width
         effect = False
         cnt = 0
@@ -159,8 +160,9 @@ def main():
     global effect
     pygame.init()
     screen = pygame.display.set_mode((800, 600))
-    
+    clock = pygame.time.Clock()
     while True:
+        clock.tick(60)
         screen.fill((255,255,255))
 
         drawBlocks(screen)
