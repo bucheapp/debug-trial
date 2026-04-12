@@ -1,19 +1,19 @@
 import pygame
 from pygame.locals import *
 import sys
+import item
+import random
 
 screen_width = 800
 screen_height = 600
 
 # ボールの設定
-ball_width = 20
-ball_height = 20
 ball_size = 8
 ball_x = (screen_width / 2) - ball_size
 ball_y = (screen_height / 2) - ball_size
 
 ## ボールの速度を調整する ##
-ball_speed = 0.1
+ball_speed = 10
 ball_vx = ball_speed
 ball_vy = -ball_speed
 
@@ -31,8 +31,10 @@ paddle_x = (screen_width - paddle_width) / 2
 paddle_y = screen_height - 100
 
 # ブロックの設定
-block_matrix = [[0 for _ in range(25)] for _ in range(5)]
-block_count = 25 * 5
+blocks_width = 10
+blocks_height = 5
+block_matrix = [[0 for _ in range(blocks_width)] for _ in range(blocks_height)]
+block_count = blocks_width * blocks_height
 block_width = screen_width / len(block_matrix[0])
 block_height = 30
 
@@ -40,12 +42,12 @@ def drawBlocks(screen):
     for i in range(0,len(block_matrix)):
         for j in range(0,len(block_matrix[0])):
             if(block_matrix[i][j] == 0):
-                pygame.draw.rect(screen, (255,0,255), Rect(
-                    block_width * j,
-                    block_height * i,
-                    block_width,
-                    block_height
-                ), 1)
+                pygame.draw.rect(screen, (0, 128, 255), Rect(
+                    block_width * j + 1,
+                    block_height * i + 1,
+                    block_width - 1,
+                    block_height - 1
+                ), 0)
 
 def drawPaddle(screen):
     global paddle_x
@@ -66,8 +68,8 @@ def moveBall():
     global ball_vy
     global life
     if(stop == False):
-        ball_x += ball_vx
-        ball_y += ball_vy
+        ball_x += ball_vx / 100
+        ball_y += ball_vy / 100
 
     if(ball_x <= 0):
         ball_x = 0
@@ -120,8 +122,17 @@ def checkBlockCollision():
             ## スコアによってレベルを変える ##
             if(level < int((score / 100) + 1)):
                 level = int((score / 100) + 1)
-                ball_vx += 0.1
-                ball_vy += 0.1
+                ball_vx *= 1.2
+                ball_vy *= 1.2
+
+            ## アイテムを出現させる ##
+            item_x = bx * block_width + block_width / 2
+            item_y = by * block_height + block_height / 2
+            
+            if(random.randint(1, 5) == 1):
+                item.appearPaddleExpandItem(item_x,item_y,10,10)
+            elif(random.randint(1, 5) == 1):
+                item.appearPaddleShrinkItem(item_x,item_y,10,10)
 
 def viewText(screen):
     ## スコアとレベルとライフを表示するプログラムを書く ##
@@ -154,6 +165,7 @@ def checkGameClear(screen):
         stop = True
 
 def main():
+    global paddle_width
     pygame.init()
     screen = pygame.display.set_mode((800, 600))
     
@@ -161,6 +173,12 @@ def main():
         screen.fill((255,255,255))
 
         drawBlocks(screen)
+        item.drawItems(pygame,screen)
+
+        paddle_new_width = item.checkItemsCollision(screen_height,paddle_x,paddle_y,paddle_width,paddle_height)
+        if(paddle_new_width > 0):
+            paddle_width = paddle_new_width
+        
         drawPaddle(screen)
         checkPaddleCollision()
         checkBlockCollision()

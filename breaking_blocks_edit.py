@@ -6,8 +6,6 @@ screen_width = 800
 screen_height = 600
 
 # ボールの設定
-ball_width = 20
-ball_height = 20
 ball_size = 8
 ball_x = (screen_width / 2) - ball_size
 ball_y = (screen_height / 2) - ball_size
@@ -19,7 +17,7 @@ ball_vy = -ball_speed
 
 # ゲームの設定
 # ゲームの設定の調節
-level = 0
+level = 1
 score = 0
 life = 0
 stop = False
@@ -31,8 +29,10 @@ paddle_x = (screen_width - paddle_width) / 2
 paddle_y = screen_height - 100
 
 # ブロックの設定
-block_matrix = [[0 for _ in range(25)] for _ in range(5)]
-block_count = 25 * 5
+blocks_width = 10
+blocks_height = 5
+block_matrix = [[0 for _ in range(blocks_width)] for _ in range(blocks_height)]
+block_count = blocks_width * blocks_height
 block_width = screen_width / len(block_matrix[0])
 block_height = 30
 
@@ -40,12 +40,12 @@ def drawBlocks(screen):
     for i in range(0,len(block_matrix)):
         for j in range(0,len(block_matrix[0])):
             if(block_matrix[i][j] == 0):
-                pygame.draw.rect(screen, (255,0,255), Rect(
-                    block_width * j,
-                    block_height * i,
-                    block_width,
-                    block_height
-                ), 1)
+                pygame.draw.rect(screen, (0, 128, 255), Rect(
+                    block_width * j + 1,
+                    block_height * i + 1,
+                    block_width - 1,
+                    block_height - 1
+                ), 0)
 
 def drawPaddle(screen):
     global paddle_x
@@ -66,8 +66,8 @@ def moveBall():
     global ball_vy
     global life
     if(stop == False):
-        ball_x += ball_vx
-        ball_y += ball_vy
+        ball_x += ball_vx / 100
+        ball_y += ball_vy / 100
 
     if(ball_x <= 0):
         ball_x = 0
@@ -82,7 +82,8 @@ def moveBall():
         ball_vy = -ball_vy
 
     ## ライフを減らすプログラムを書く ##
-    
+    if(ball_y > screen_height):
+        pass
 
 def checkPaddleCollision():
     global ball_x
@@ -118,6 +119,10 @@ def checkBlockCollision():
             if(level < int((score / 100) + 1)):
                 pass
 
+            ## アイテムを出現させる ##
+            item_x = bx * block_width + block_width / 2
+            item_y = by * block_height + block_height / 2
+
 def viewText(screen):
     ## スコアとレベルとライフを表示するプログラムを書く ##
     font = pygame.font.Font(None, 30)
@@ -125,12 +130,15 @@ def viewText(screen):
 def checkGameOver(screen):
     global stop
     ## ライフが0になったらゲームオーバを表示するようにする ##
+    if(life <= 0):
+        pass
 
 def checkGameClear(screen):
     global stop
     ## 全部のブロックを消したらゲームクリアとする ##
 
 def main():
+    global paddle_width
     pygame.init()
     screen = pygame.display.set_mode((800, 600))
     
