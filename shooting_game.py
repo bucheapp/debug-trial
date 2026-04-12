@@ -29,7 +29,7 @@ class Ballet(list):
         self.team = 1
         self.x = chara_x
         self.y = chara_y + 1
-        self.speed = 5
+        self.speed = 4
         self.damage = power
     def Hit(self):
         self.isActive = False
@@ -40,6 +40,7 @@ class Player:
     def __init__(self):
         self.shutInterval = 5
         self.hp = 100
+        self.maxHp = 100
         self.power = 10
         self.speed = 4
         self.team = 0
@@ -54,9 +55,10 @@ class Enemy(list):
     def __init__(self):
         id = -1
         self.isActive = True
-        self.shutInterval = 100
+        self.shutInterval = 10
         self.hp = 100
-        self.power = 100
+        self.maxHp = 100
+        self.power = 10
         self.speed = 1
         self.dir = 1
         self.team = 1
@@ -95,7 +97,7 @@ font2 = pygame.font.Font(None, 100)#end
 clock = pygame.time.Clock()
 
 #敵の配置
-for i in range(2):
+for i in range(5):
     enemy = Enemy()
     enemy.id = i
     enemy.x = (i+3) * 60
@@ -155,6 +157,10 @@ while running:
     if end:
         endText = font1.render(endText, True, pygame.Color("RED"))
         screen.blit(endText, (220, 200))
+    #UI
+    pygame.draw.rect(screen, (100, 255, 100), (player.x, player.y-4, player.hp/(player.maxHp / player.width), 3))
+    for enemy in enemies:
+        pygame.draw.rect(screen, (100, 255, 100), (enemy.x, enemy.y-4, enemy.hp/(enemy.maxHp / enemy.width), 3))
     #オブジェクト
     pygame.draw.rect(screen, (255, 255, 255), (player.x, player.y, player.width, player.height))  # プレイヤー
     for enemy in enemies:
