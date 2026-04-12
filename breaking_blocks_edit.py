@@ -146,6 +146,7 @@ def main():
         screen.fill((255,255,255))
 
         drawBlocks(screen)
+        ## ステップ7はここに書きましょう ##
         drawPaddle(screen)
         checkPaddleCollision()
         checkBlockCollision()

@@ -173,6 +173,7 @@ def main():
         screen.fill((255,255,255))
 
         drawBlocks(screen)
+        ## ステップ7はここに書きましょう ##
         item.drawItems(pygame,screen)
 
         paddle_new_width = item.checkItemsCollision(screen_height,paddle_x,paddle_y,paddle_width,paddle_height)
