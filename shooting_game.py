@@ -1,5 +1,5 @@
 import pygame
-
+print("十字キーで操作\nスペースキーで弾を発射\n")
 
 endText = "END"
 end = False
@@ -197,7 +197,6 @@ while running:
         if isViewEnd == False:
             endCount = viewEndTextInterval
             isViewEnd = True
-        print(endCount)
         if endCount <= 0:
             pygame.draw.rect(screen, (255, 255, 255), (100, 110, 430, 260))
             restartBtn = pygame.draw.rect(screen, (100, 255, 100), (130, 270, 150, 80))
