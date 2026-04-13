@@ -87,6 +87,8 @@ def Restart():
     isViewEnd = False
     Counter.point = 0
     player.hp = player.maxHp
+    player.x = 300
+    player.y = 220
     enemies.clear()
     ballets.clear()
     for i in range(6):
