@@ -1,6 +1,7 @@
 import pygame
 from pygame.locals import *
 import sys
+import math
 import item
 import random
 
@@ -34,7 +35,7 @@ paddle_y = screen_height - 100
 # ブロックの設定
 blocks_width = 10
 blocks_height = 5
-block_matrix = [[0 for _ in range(blocks_width)] for _ in range(blocks_height)]
+block_matrix = [[True for _ in range(blocks_width)] for _ in range(blocks_height)]
 block_count = blocks_width * blocks_height
 block_width = screen_width / len(block_matrix[0])
 block_height = 30
@@ -59,7 +60,7 @@ def timer():
 def drawBlocks(screen):
     for i in range(0,len(block_matrix)):
         for j in range(0,len(block_matrix[0])):
-            if(block_matrix[i][j] == 0):
+            if(block_matrix[i][j]):
                 pygame.draw.rect(screen, (0, 128, 255), Rect(
                     block_width * j + 1,
                     block_height * i + 1,
@@ -95,7 +96,7 @@ def moveBall():
 
     if(ball_x >= screen_width - ball_size):
         ball_x = screen_width - ball_size
-        ball_vx = - ball_vx
+        ball_vx = -ball_vx
 
     if(ball_y <= 0):
         ball_y = 0
@@ -117,8 +118,12 @@ def checkPaddleCollision():
         if ball_y + ball_size >= paddle_y and ball_y < paddle_y:
             if ball_x + ball_size > paddle_x and ball_x < paddle_x + paddle_width:
                 ball_y = paddle_y - ball_size
+                speed = math.sqrt(ball_vx**2 + ball_vy**2)
                 ball_vy = -ball_vy
-                ball_vx = ball_vx
+                ball_vx += random.uniform(-1.5, 1.5)
+                new_speed = math.sqrt(ball_vx**2 + ball_vy**2)
+                ball_vx = ball_vx / new_speed * speed
+                ball_vy = ball_vy / new_speed * speed
 
 def checkBlockCollision():
     global ball_vy
@@ -131,11 +136,21 @@ def checkBlockCollision():
     by = int(ball_y / block_height)
 
     if 0 <= by < len(block_matrix) and 0 <= bx < len(block_matrix[0]):
-        if block_matrix[by][bx] == 0:
-            block_matrix[by][bx] = 1
-            ball_vy = -ball_vy
+        if block_matrix[by][bx]:
+            prev_x = ball_x - ball_vx
+            prev_y = ball_y - ball_vy
+
+            prev_bx = int(prev_x / block_width)
+            prev_by = int(prev_y / block_height)
+
+            block_matrix[by][bx] = False
             block_count -= 1
             score += 10
+
+            if prev_by != by:
+                ball_vy = -ball_vy
+            if prev_bx != bx:
+                ball_vx = -ball_vx
 
             ## スコアによってレベルを変える ##
             if(level < int((score / 100) + 1)):
@@ -146,10 +161,12 @@ def checkBlockCollision():
             ## アイテムを出現させる ##
             item_x = bx * block_width + block_width / 2
             item_y = by * block_height + block_height / 2
+
+            num = random.randint(1, 5)
             
-            if(random.randint(1, 5) == 1):
+            if(num == 1):
                 item.appearPaddleExpandItem(item_x,item_y,10,10)
-            elif(random.randint(1, 5) == 1):
+            elif(num == 2):
                 item.appearPaddleShrinkItem(item_x,item_y,10,10)
 
 def viewText(screen):

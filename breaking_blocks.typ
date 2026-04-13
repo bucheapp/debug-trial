@@ -51,6 +51,15 @@
 ]
 
 この資料をもとにプログラムを改善してみましょう。
+#line(length: 100%,stroke: rgb(180,180,180))
+始める前に先頭にこのスクリプトを入れてみましょう。
+```python
+import pygame
+from pygame.locals import *
+import sys
+import random
+import math
+```
 
 #step("ステップ1")[
 スクリプトの中からこの文を探し、値を調整してみましょう。現在の状態ではボールのスピードが0になっているため、適切な値に変更しましょう。また、ライフの値もあわせて調整してみましょう。
@@ -161,13 +170,13 @@ if(level < int((score / 100) + 1)):
 
 #step("ステップ7")[
 すべてのステップが終わって余裕のある人は、以下の内容にも挑戦してみましょう。
+1/5の確率でアイテムを出現させる。
 
 #sub("インポート")
 実行するためには `import` が必要です。スクリプトの先頭に以下の文を追加しましょう。
 
 ```python
 import item
-import random
 ```
 
 #sub("出現処理")
@@ -179,10 +188,12 @@ import random
 item_x = bx * block_width + block_width / 2
 item_y = by * block_height + block_height / 2
 
-if(?.randint(1, ?) == 1):
-    item.appearPaddleExpandItem(item_x,item_y,?,?)
-elif(?.randint(1, ?) == 1):
-    item.appearPaddleShrinkItem(item_x,item_y,?,?)
+num = ?.randint(1, ?)
+
+if(num == ?):
+  item.appearPaddleExpandItem(item_x,item_y,?,?)
+elif(num == ?):
+  item.appearPaddleShrinkItem(item_x,item_y,?,?)
 ```
 
 #sub("描画・判定")
