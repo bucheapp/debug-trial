@@ -10,15 +10,17 @@
 
 #set align(left)
 #set text(size: 12pt, weight: "regular")
-#let pointbox() = box(
-  width: 12pt,
-  height: 12pt,
-  stroke: rgb(255, 140, 0)
+#let pointbox(body) = block(
+  fill: rgb(255, 245, 230),
+  stroke: rgb(255, 140, 0),
+  radius: 6pt,
+  inset: 8pt,
 )[
-  #align(center)[
-    #text(fill: orange)[!]
+  #box()[
+  #text(size: 10pt, weight: "bold", fill: white)[💡]]
+    #h(6pt)
+    #body
   ]
-]
 
 #show raw: set block(
   fill: rgb(240, 240, 240),
@@ -79,7 +81,14 @@ life = 0
 
 保存して実行し、ボールが動いたら成功です!
 ]
-
+\
+\
+\
+\
+\
+\
+\
+\
 #step("ステップ2")[
 ステータスを表示する。スクリプトの中から `viewText` を探し以下のように編集しよう。
 
@@ -104,6 +113,14 @@ def viewText(screen):
 #step("ステップ3")[
 ボールが落ちたらライフを減らすようにする。`moveBall`の中からコメントアウトを探し、`?`に適切な文字か数字を入れ、以下のように編集しよう。
 
+#pointbox[
+  変数から`1`を減らすにはその変数から1を減らしたものを代入すればいい。
+  例えば変数`a`から数字を`1`減らす場合は`a = a - 1`になる。
+]
+#pointbox[
+  ball_xとball_yは真ん中になるように好きな数字を入れてみよう。
+]
+
 ```python
 ## ライフを減らすプログラムを書く ##
 if(ball_y > screen_height):
@@ -116,10 +133,14 @@ if(ball_y > screen_height):
 ]
 
 #step("ステップ4")[
-ゲームオーバを実装する。`?`を埋め`checkGameOver`を以下のように編集しよう。\
+ゲームオーバを実装する(ライフが0になったらGameOver!と表示)。`?`を埋め`checkGameOver`を以下のように編集しよう。\
 
-#pointbox()　`gameover_text`の?はステップ2を参考にしよう。\
-#pointbox()　`stop`の?は`True`か`False`のどちらかが入る。適切な方を入れよう。\
+#pointbox[
+  `gameover_text`の?はステップ2を参考にしよう。
+]
+#pointbox[
+  `stop`の?は`True`か`False`のどちらかが入る。適切な方を入れよう。
+]
 
 True → ゲームを止める\
 Flase → ゲームを止めない\
@@ -155,14 +176,16 @@ def checkGameClear(screen):
 #step("ステップ6")[
 スコアでレベルを変える。`checkBlockCollision`の中からコメントアウトを探し、以下のコードの`?`に数字か文字かを入れて編集しよう。\
 
-#pointbox()　`level`にはint((score / 100) + 1)が入る。
+#pointbox[
+  ball_vx,ball_vyには1.1や1.2をかけるとちょうどよくなる。
+]
 
 ```python
 ## スコアによってレベルを変える ##
 if(level < int((score / 100) + 1)):
-    level = ?
-    ball_vx *= ?
-    ball_vy *= ?
+    level = ? + 1
+    ball_vx = ball_vx * ?
+    ball_vy = ball_vy * ?
 ```
 
 保存して実行し、スコア100ごとにレベルアップすればOKです。
@@ -170,7 +193,7 @@ if(level < int((score / 100) + 1)):
 
 #step("ステップ7")[
 すべてのステップが終わって余裕のある人は、以下の内容にも挑戦してみましょう。
-1/5の確率でアイテムを出現させる。
+1/5の確率でアイテムを出現させる。アイテムにはパドルが小さくなるアイテムとパドルが大きくなるアイテムがある。
 
 #sub("インポート")
 実行するためには `import` が必要です。スクリプトの先頭に以下の文を追加しましょう。
@@ -183,6 +206,10 @@ import item
 `?`に数字や文字を入れ完成させ、`checkBlockCollision()`に
 入れてみましょう。
 
+#pointbox[
+  出現処理ではランダムを使用している。ステップ1に入る前にインポートした`random`を使ってみよう。
+]
+
 ```python
 ## アイテムを出現させる ##
 item_x = bx * block_width + block_width / 2
@@ -191,13 +218,17 @@ item_y = by * block_height + block_height / 2
 num = ?.randint(1, ?)
 
 if(num == ?):
-  item.appearPaddleExpandItem(item_x,item_y,?,?)
+  item.appearPaddleExpandItem(item_x,item_y,5,5)
 elif(num == ?):
-  item.appearPaddleShrinkItem(item_x,item_y,?,?)
+  item.appearPaddleShrinkItem(item_x,item_y,5,5)
 ```
 
 #sub("描画・判定")
-`?`に数字や文字を入れ完成させ、`main()`に以下の文章を入れましょう。
+main()の中に以下のようなコメントがあるので探しましょう。探したら下記の文章の`?`に数字や文字を入れ完成させ、`main()`の中に入れましょう。
+
+#pointbox[
+  パドルのサイズは`paddle_width`である。今回はパドルサイズを変えることが目的であるため、どのようにすればいいか考えよう。
+]
 
 ```python
 ## ステップ7はここに書きましょう ##
